@@ -1,0 +1,16 @@
+{
+  "name": "FreshSpace",
+  "short_name": "FreshSpace",
+  "description": "Ran's happy space: tasks, water, gym, meals and mind.",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5FF",
+  "theme_color": "#F7F5FF",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

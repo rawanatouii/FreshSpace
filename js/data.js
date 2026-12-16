@@ -1,0 +1,153 @@
+// Content from "The Reset Plan" PDF. Edit freely: the app reads everything from here.
+
+export const TARGETS = { kcalMin: 1500, kcalMax: 1600, kcal: 1550, protein: 130, waterMl: 2000, pages: 10 };
+
+// Weekday timetable (Mon–Fri). Each item can become a notification.
+export const SCHEDULE = [
+  { time: '06:30', title: 'Wake up', body: 'Water, bathroom, get dressed. No elaborate routine.', kind: 'routine' },
+  { time: '06:45', title: 'Breakfast', body: 'Grab your prepped jar or bowl.', kind: 'meal' },
+  { time: '08:45', title: 'Work', body: 'Keep water nearby.', kind: 'routine', silent: true },
+  { time: '12:40', title: 'Gym time', body: "Today's session is ready in FreshSpace.", kind: 'gym', trainingOnly: true },
+  { time: '13:45', title: 'Home + lunch', body: 'Your main post-workout meal. Protein first.', kind: 'meal' },
+  { time: '14:15', title: 'Shower + self-care', body: 'Make it feel like a reset, not a chore.', kind: 'routine' },
+  { time: '15:00', title: 'Rest / nap', body: 'A nap is okay. 20–30 min if it hurts your sleep.', kind: 'routine' },
+  { time: '16:00', title: 'Study / career hour', body: 'One focused hour. Pick one small task first.', kind: 'focus' },
+  { time: '17:00', title: 'People time', body: 'A friend, a walk, or a call to Lebanon.', kind: 'people' },
+  { time: '19:00', title: 'Dinner', body: 'Pick one of your dinners. Colourful plate.', kind: 'meal' },
+  { time: '19:45', title: 'Free time', body: 'Enjoy your evening. No productivity block.', kind: 'routine', silent: true },
+  { time: '21:30', title: 'Prep tomorrow', body: 'Breakfast, lunch box, clothes and gym bag.', kind: 'prep' },
+  { time: '21:45', title: 'Reading time', body: '10 pages before wind-down.', kind: 'mind' },
+  { time: '22:30', title: 'Wind down', body: 'Lower the lights, phone aside.', kind: 'routine' },
+  { time: '23:00', title: 'Sleep', body: 'Consistent bedtime is the goal.', kind: 'routine', silent: true },
+];
+
+export const WEEKEND = {
+  6: [{ time: '10:00', title: 'Something fun', body: 'Walk, friends, family, errands. Enjoy it.', kind: 'people' }],
+  0: [{ time: '17:00', title: 'Sunday reset', body: 'Meal prep, laundry, plan the week gently. And your weekly check-in!', kind: 'prep' }],
+};
+
+export const WATER_REMINDERS = { start: '07:00', end: '21:00', everyMin: 90 };
+
+// 0 = Sunday … 6 = Saturday
+export const WEEK_PLAN = {
+  1: { session: 'd1', extra: 'Normal routine; prep Tuesday breakfast.' },
+  2: { session: 'd2', extra: 'Prioritise a good lunch and recovery.' },
+  3: { session: null, label: 'Rest / gentle walk', extra: 'Social time, mobility, or an easy evening.' },
+  4: { session: 'd3', extra: 'Keep upper-body work controlled and balanced.' },
+  5: { session: 'd4', extra: 'Keep quad work knee-friendly and pain-free.' },
+  6: { session: null, label: 'Optional walk / fun activity', extra: 'Friends, family, errands, something enjoyable.' },
+  0: { session: null, label: 'Rest', extra: 'Meal prep, laundry, plan the week gently.' },
+};
+
+export const SESSIONS = {
+  d1: {
+    name: 'Day 1 · Pull', short: 'Pull', focus: 'Back focused + cardio',
+    exercises: [
+      { id: 'lat-pulldown', name: 'Lat pulldown', sets: 3, reps: '8–12', cue: 'Pull elbows down; avoid swinging or shrugging.', rest: 120 },
+      { id: 'cs-row', name: 'Chest-supported row', sets: 3, reps: '8–12', cue: 'Pause briefly with shoulder blades gently back.', rest: 120 },
+      { id: 'sa-cable-row', name: 'Single-arm cable row', sets: 2, reps: '10–12 each', cue: 'Keep torso still; pull elbow toward hip.', rest: 90 },
+      { id: 'reverse-pec', name: 'Reverse pec deck', sets: 2, reps: '12–15', cue: 'Light weight; move from the rear shoulders.', rest: 60 },
+      { id: 'face-pull', name: 'Face pulls', sets: 2, reps: '12–15', cue: 'Rope toward face; elbows high but comfortable.', rest: 60 },
+      { id: 'biceps-curl', name: 'Biceps curl', sets: 3, reps: '10–12', cue: 'No body swing; controlled lowering.', rest: 60 },
+    ],
+    finisher: 'Cardio: 12–20 min easy-to-moderate bike, elliptical or treadmill walk.',
+  },
+  d2: {
+    name: 'Day 2 · Legs', short: 'Legs', focus: 'Glutes + hamstrings + core',
+    exercises: [
+      { id: 'hip-thrust', name: 'Hip thrust', sets: 3, reps: '8–12', cue: "Pause at the top; ribs down, don't over-arch.", rest: 120 },
+      { id: 'rdl', name: 'Romanian deadlift', sets: 3, reps: '8–10', cue: 'Soft knees, hips travel back; feel hamstrings.', rest: 120 },
+      { id: 'leg-curl', name: 'Seated or lying leg curl', sets: 3, reps: '10–15', cue: 'Slow return; use a comfortable range.', rest: 90 },
+      { id: 'kickback', name: 'Cable glute kickback', sets: 2, reps: '12–15 each', cue: 'Small controlled range; avoid arching lower back.', rest: 60 },
+      { id: 'abduction', name: 'Hip abduction machine', sets: 2, reps: '15–20', cue: 'Controlled reps; no bouncing.', rest: 60 },
+    ],
+    finisher: 'Core: dead bug 2×8/side · Pallof press 2×10/side · plank 2×20–30 s.',
+  },
+  d3: {
+    name: 'Day 3 · Push', short: 'Push', focus: 'Moderate upper body + cardio',
+    exercises: [
+      { id: 'chest-press', name: 'Machine chest press', sets: 3, reps: '8–12', cue: "Comfortable grip and range; don't force deep stretch.", rest: 120 },
+      { id: 'shoulder-press', name: 'Seated shoulder press', sets: 2, reps: '8–10', cue: 'Moderate load; stop before form breaks.', rest: 120 },
+      { id: 'lateral-raise', name: 'Lateral raise', sets: 3, reps: '12–15', cue: 'Light weight; lead with elbows, no swinging.', rest: 60 },
+      { id: 'chest-fly', name: 'Cable chest fly', sets: 2, reps: '12–15', cue: 'Gentle range; keep shoulders comfortable.', rest: 60 },
+      { id: 'pushdown', name: 'Triceps rope pushdown', sets: 3, reps: '10–15', cue: 'Keep elbows near your sides.', rest: 60 },
+      { id: 'oh-triceps', name: 'Overhead triceps extension (optional)', sets: 2, reps: '10–12', cue: 'Only if shoulders feel comfortable.', rest: 60 },
+    ],
+    finisher: 'Cardio: 12–20 min easy-to-moderate. Bike or elliptical if comfortable.',
+  },
+  d4: {
+    name: 'Day 4 · Legs', short: 'Legs', focus: 'Glutes + quads + core',
+    exercises: [
+      { id: 'hip-thrust', name: 'Hip thrust or glute bridge', sets: 3, reps: '10–12', cue: 'Glute-focused; controlled pause at the top.', rest: 120 },
+      { id: 'leg-press', name: 'Leg press (comfortable range)', sets: 3, reps: '10–12', cue: "Shallow-to-moderate range that feels good; don't force depth.", rest: 120 },
+      { id: 'leg-ext', name: 'Leg extension (optional, light)', sets: 2, reps: '12–15', cue: 'Only if pain-free. Skip if it irritates your knee.', rest: 60 },
+      { id: 'pull-through', name: 'Cable pull-through', sets: 3, reps: '10–12', cue: 'Hinge from hips; keep spine neutral.', rest: 90 },
+      { id: 'abduction', name: 'Hip abduction machine', sets: 2, reps: '15–20', cue: 'Smooth, controlled reps.', rest: 60 },
+      { id: 'leg-curl', name: 'Seated hamstring curl', sets: 2, reps: '12–15', cue: 'Slow lowering.', rest: 60 },
+    ],
+    finisher: 'Core: reverse crunch 2×10–12 · Pallof press 2×10/side · bird dog 2×8/side.',
+  },
+};
+
+export const KNEE_NOTE = 'Knee-friendly: comfortable range, controlled reps. Stop on sharp pain, giving-way or swelling.';
+
+export const MEALS = {
+  breakfast: [
+    { id: 'b1', name: 'Strawberry cheesecake overnight oats', kcal: 380, p: 32 },
+    { id: 'b2', name: 'Banana protein pancakes', kcal: 390, p: 34 },
+    { id: 'b3', name: 'Halloumi & za’atar breakfast wrap', kcal: 390, p: 30 },
+    { id: 'b4', name: 'Banana-berry yoghurt bowl', kcal: 360, p: 35 },
+  ],
+  lunch: [
+    { id: 'l1', name: 'Lemon-garlic chicken pesto pasta', kcal: 480, p: 45 },
+    { id: 'l2', name: 'Tuna & loaded jacket potato', kcal: 475, p: 44 },
+    { id: 'l3', name: 'Lebanese-style turkey kofta bowl', kcal: 475, p: 42 },
+    { id: 'l4', name: 'Chicken shawarma rice bowl', kcal: 490, p: 45 },
+    { id: 'l5', name: 'Beef & mushroom potato skillet', kcal: 490, p: 40 },
+  ],
+  snack: [
+    { id: 's1', name: 'Cottage cheese apple crunch', kcal: 190, p: 20 },
+    { id: 's2', name: 'Blueberry Greek yoghurt bowl', kcal: 180, p: 21 },
+    { id: 's3', name: 'Mini protein shake + fruit', kcal: 190, p: 23 },
+    { id: 's4', name: 'Labneh-style savoury plate', kcal: 190, p: 19 },
+  ],
+  dinner: [
+    { id: 'd1', name: 'Steak, smashed potatoes & pepper sauce', kcal: 530, p: 42 },
+    { id: 'd2', name: 'Chicken fajita bowl', kcal: 525, p: 46 },
+    { id: 'd3', name: 'Beef burrito bowl', kcal: 530, p: 43 },
+    { id: 'd4', name: 'Garlic-lemon salmon plate', kcal: 525, p: 35 },
+    { id: 'd5', name: 'Chicken, mushroom & creamy mustard pan', kcal: 510, p: 48 },
+  ],
+};
+
+export const MEAL_SLOTS = [
+  { key: 'breakfast', label: 'Breakfast', time: '06:45' },
+  { key: 'lunch', label: 'Lunch · post-gym', time: '13:45' },
+  { key: 'snack', label: 'Snack', time: 'any time' },
+  { key: 'dinner', label: 'Dinner', time: '19:00' },
+];
+
+export const SHOPPING = {
+  Protein: ['Chicken breast', 'Lean beef mince / steak', 'Turkey mince', 'Tuna', 'Salmon', 'Eggs', 'Cottage cheese', 'Greek yoghurt / skyr', 'Whey'],
+  Carbs: ['Oats', 'Potatoes', 'Rice', 'Pasta', 'Bulgur', 'Wholemeal wraps', 'Rice cakes'],
+  'Fruit & veg': ['Berries (frozen is fine)', 'Bananas', 'Apples', 'Tomatoes', 'Cucumber', 'Peppers', 'Onions', 'Mushrooms', 'Spinach', 'Broccoli', 'Green beans', 'Salad'],
+  'Flavour & extras': ['Halloumi', 'Chia', 'Almonds', 'Granola', 'Avocado', 'Pesto', 'Parmesan', 'Salsa', 'Light crème fraîche', 'Za’atar', 'Garlic', 'Lemon', 'Seven-spice', 'Cumin', 'Paprika', 'Mustard'],
+};
+
+export const DEFAULT_TASKS = ["Prep tomorrow's breakfast", 'Study hour: one small task', 'Pack gym bag'];
+
+export const MIND_EXERCISES = [
+  { id: 'good-things', name: 'Three good things', mins: 5, intro: 'Write down three small things that went well today, and why.', type: 'three' },
+  { id: 'box', name: 'Box breathing', mins: 3, intro: 'Breathe in 4 · hold 4 · out 4 · hold 4. Follow the square.', type: 'breath' },
+  { id: 'reframe', name: 'Reframe a thought', mins: 5, intro: 'Catch one heavy thought and look at it from another side.', type: 'reframe' },
+  { id: 'body-scan', name: 'Body scan', mins: 8, intro: 'Slowly move your attention from feet to head. Notice, no judging.', type: 'scan' },
+  { id: 'journal', name: 'Free journal', mins: 0, intro: 'Write whatever is on your mind.', type: 'journal' },
+];
+
+export const CHECKIN_AREAS = [
+  { key: 'energy', label: 'Energy', tip: 'Review sleep, food and stress; reduce training load if needed.' },
+  { key: 'hunger', label: 'Hunger', tip: "Add a snack or larger portions; don't tighten the plan." },
+  { key: 'gym', label: 'Gym', tip: 'Reduce load or sets, check form and respect knee symptoms.' },
+  { key: 'mood', label: 'Mood', tip: 'Reach out to someone, and book a GP appointment if low mood continues.' },
+  { key: 'routine', label: 'Routine', tip: 'Keep the anchors and drop non-essential tasks on difficult days.' },
+];
