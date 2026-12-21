@@ -7,7 +7,7 @@ const blank = () => ({
   days: {},
   settings: {
     taskTemplate: [...DEFAULT_TASKS],
-    book: { title: 'Your book', total: 240, current: 0 },
+    book: { title: 'Your book', total: 206, current: 0 },
     notif: { schedule: true, water: true },
   },
   checkins: {},
@@ -24,6 +24,8 @@ export function fillSets(arr, upTo = arr.length - 1) {
   for (let i = 0; i <= upTo; i++) if (!arr[i]) arr[i] = blankSet();
   return arr;
 }
+// Ran's book has 206 pages (the first version defaulted to 240)
+if (state.settings.book?.total === 240) { state.settings.book.total = 206; state.settings.book.current = Math.min(state.settings.book.current, 206); }
 Object.values(state.days || {}).forEach((d) => Object.values(d.sets || {}).forEach((arr) => fillSets(arr)));
 
 const listeners = new Set();

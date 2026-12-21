@@ -1,6 +1,6 @@
 // FreshSpace service worker: offline app shell + notifications.
 // Bump VERSION whenever you change a file so phones pick up the update.
-const VERSION = 'freshspace-v2';
+const VERSION = 'freshspace-v3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
   'js/app.js', 'js/data.js', 'js/store.js', 'js/notify.js', 'js/config.js',

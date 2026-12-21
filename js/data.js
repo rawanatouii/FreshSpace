@@ -43,8 +43,8 @@ export const SESSIONS = {
   d1: {
     name: 'Day 1 · Pull', short: 'Pull', focus: 'Back focused + cardio',
     exercises: [
-      { id: 'lat-pulldown', name: 'Lat pulldown', sets: 3, reps: '8–12', cue: 'Pull elbows down; avoid swinging or shrugging.', rest: 120 },
-      { id: 'cs-row', name: 'Chest-supported row', sets: 3, reps: '8–12', cue: 'Pause briefly with shoulder blades gently back.', rest: 120 },
+      { id: 'lat-pulldown', name: 'Lat pulldown', sets: 3, reps: '8–12', cue: 'Pull elbows down; avoid swinging or shrugging.', rest: 90 },
+      { id: 'cs-row', name: 'Chest-supported row', sets: 3, reps: '8–12', cue: 'Pause briefly with shoulder blades gently back.', rest: 90 },
       { id: 'sa-cable-row', name: 'Single-arm cable row', sets: 2, reps: '10–12 each', cue: 'Keep torso still; pull elbow toward hip.', rest: 90 },
       { id: 'reverse-pec', name: 'Reverse pec deck', sets: 2, reps: '12–15', cue: 'Light weight; move from the rear shoulders.', rest: 60 },
       { id: 'face-pull', name: 'Face pulls', sets: 2, reps: '12–15', cue: 'Rope toward face; elbows high but comfortable.', rest: 60 },
@@ -55,8 +55,8 @@ export const SESSIONS = {
   d2: {
     name: 'Day 2 · Legs', short: 'Legs', focus: 'Glutes + hamstrings + core',
     exercises: [
-      { id: 'hip-thrust', name: 'Hip thrust', sets: 3, reps: '8–12', cue: "Pause at the top; ribs down, don't over-arch.", rest: 120 },
-      { id: 'rdl', name: 'Romanian deadlift', sets: 3, reps: '8–10', cue: 'Soft knees, hips travel back; feel hamstrings.', rest: 120 },
+      { id: 'hip-thrust', name: 'Hip thrust', sets: 3, reps: '8–12', cue: "Pause at the top; ribs down, don't over-arch.", rest: 90 },
+      { id: 'rdl', name: 'Romanian deadlift', sets: 3, reps: '8–10', cue: 'Soft knees, hips travel back; feel hamstrings.', rest: 90 },
       { id: 'leg-curl', name: 'Seated or lying leg curl', sets: 3, reps: '10–15', cue: 'Slow return; use a comfortable range.', rest: 90 },
       { id: 'kickback', name: 'Cable glute kickback', sets: 2, reps: '12–15 each', cue: 'Small controlled range; avoid arching lower back.', rest: 60 },
       { id: 'abduction', name: 'Hip abduction machine', sets: 2, reps: '15–20', cue: 'Controlled reps; no bouncing.', rest: 60 },
@@ -66,8 +66,8 @@ export const SESSIONS = {
   d3: {
     name: 'Day 3 · Push', short: 'Push', focus: 'Moderate upper body + cardio',
     exercises: [
-      { id: 'chest-press', name: 'Machine chest press', sets: 3, reps: '8–12', cue: "Comfortable grip and range; don't force deep stretch.", rest: 120 },
-      { id: 'shoulder-press', name: 'Seated shoulder press', sets: 2, reps: '8–10', cue: 'Moderate load; stop before form breaks.', rest: 120 },
+      { id: 'chest-press', name: 'Machine chest press', sets: 3, reps: '8–12', cue: "Comfortable grip and range; don't force deep stretch.", rest: 90 },
+      { id: 'shoulder-press', name: 'Seated shoulder press', sets: 2, reps: '8–10', cue: 'Moderate load; stop before form breaks.', rest: 90 },
       { id: 'lateral-raise', name: 'Lateral raise', sets: 3, reps: '12–15', cue: 'Light weight; lead with elbows, no swinging.', rest: 60 },
       { id: 'chest-fly', name: 'Cable chest fly', sets: 2, reps: '12–15', cue: 'Gentle range; keep shoulders comfortable.', rest: 60 },
       { id: 'pushdown', name: 'Triceps rope pushdown', sets: 3, reps: '10–15', cue: 'Keep elbows near your sides.', rest: 60 },
@@ -78,8 +78,8 @@ export const SESSIONS = {
   d4: {
     name: 'Day 4 · Legs', short: 'Legs', focus: 'Glutes + quads + core',
     exercises: [
-      { id: 'hip-thrust', name: 'Hip thrust or glute bridge', sets: 3, reps: '10–12', cue: 'Glute-focused; controlled pause at the top.', rest: 120 },
-      { id: 'leg-press', name: 'Leg press (comfortable range)', sets: 3, reps: '10–12', cue: "Shallow-to-moderate range that feels good; don't force depth.", rest: 120 },
+      { id: 'hip-thrust', name: 'Hip thrust or glute bridge', sets: 3, reps: '10–12', cue: 'Glute-focused; controlled pause at the top.', rest: 90 },
+      { id: 'leg-press', name: 'Leg press (comfortable range)', sets: 3, reps: '10–12', cue: "Shallow-to-moderate range that feels good; don't force depth.", rest: 90 },
       { id: 'leg-ext', name: 'Leg extension (optional, light)', sets: 2, reps: '12–15', cue: 'Only if pain-free. Skip if it irritates your knee.', rest: 60 },
       { id: 'pull-through', name: 'Cable pull-through', sets: 3, reps: '10–12', cue: 'Hinge from hips; keep spine neutral.', rest: 90 },
       { id: 'abduction', name: 'Hip abduction machine', sets: 2, reps: '15–20', cue: 'Smooth, controlled reps.', rest: 60 },
@@ -151,3 +151,47 @@ export const CHECKIN_AREAS = [
   { key: 'mood', label: 'Mood', tip: 'Reach out to someone, and book a GP appointment if low mood continues.' },
   { key: 'routine', label: 'Routine', tip: 'Keep the anchors and drop non-essential tasks on difficult days.' },
 ];
+
+// Full recipes from the plan, keyed by meal id. Macros are estimates; check your labels.
+export const RECIPES = {
+  b1: { ing: ['30 g oats', '200 g 0% Greek yoghurt', '100 g strawberries (fresh or frozen)', '10 g chia seeds', '15 g granola'],
+    steps: ['Mix oats, yoghurt, strawberries and chia in a jar.', 'Chill overnight.', 'Add the granola just before eating, for crunch.'],
+    tip: 'Optional: vanilla or cinnamon, or a little zero-calorie syrup. Make 2–3 jars at once; use within 2–3 days.' },
+  b2: { ing: ['1 whole egg', '30 g oats', '½–1 small banana (about 80 g)', '15 g whey', '100 g Greek yoghurt, to serve'],
+    steps: ['Blend the egg, oats, banana and whey.', 'Cook small pancakes in a non-stick pan.', 'Serve with the yoghurt.'],
+    tip: 'No separating eggs. Make a double batch and keep half in the fridge for the next morning.' },
+  b3: { ing: ['1 small wholemeal wrap', '2 eggs', '25 g halloumi', 'Tomato and cucumber', 'Za’atar'],
+    steps: ['Scramble the eggs with the halloumi.', 'Fill the wrap with eggs, tomato and cucumber.', 'Sprinkle with za’atar.'],
+    tip: 'A savoury option for non-oats days. Keep the halloumi measured: it is energy-dense.' },
+  b4: { ing: ['200 g skyr or high-protein Greek yoghurt', '20 g whey', '½ banana', '100 g berries', '10 g chopped almonds or coconut'],
+    steps: ['Stir the whey into the yoghurt first.', 'Add the fruit and toppings.'],
+    tip: 'Takes two minutes. Frozen berries are fine.' },
+  l1: { ing: ['130 g chicken breast', '60 g dry pasta', '10 g pesto', '10 g parmesan', 'Cherry tomatoes', 'Spinach', 'Lemon, garlic, pepper'],
+    steps: ['Cook the pasta.', 'Cook the chicken with garlic, pepper and lemon.', 'Toss everything with the pesto, tomatoes and spinach; top with parmesan.'] },
+  l2: { ing: ['200 g potato', '120 g drained tuna', '100 g cottage cheese', '10–15 g light mayo', 'Cucumber, pickles, salad'],
+    steps: ['Bake or microwave the potato.', 'Mix the tuna with cottage cheese, mayo and seasoning.', 'Load the potato and serve with the salad.'] },
+  l3: { ing: ['130 g lean turkey mince', '45 g dry bulgur', 'Onion and parsley', 'Cucumber-tomato salad', '80 g Greek yoghurt', 'Seven-spice, cumin, paprika, garlic'],
+    steps: ['Cook the bulgur.', 'Season the mince with seven-spice, cumin, paprika, garlic, onion and parsley; shape and cook.', 'Serve with bulgur, salad and yoghurt.'] },
+  l4: { ing: ['130 g chicken breast', '50 g dry rice', 'Lettuce, tomato, pickles', '60 g Greek yoghurt', 'Lemon, garlic, paprika, cumin, a little cinnamon'],
+    steps: ['Cook the rice.', 'Season the chicken with the spices, lemon and garlic; pan-cook it.', 'Serve as a bowl with the salad and yoghurt.'] },
+  l5: { ing: ['120 g lean beef mince', '220 g potatoes', 'Mushrooms and onion', '80 g Greek yoghurt', 'Cucumber, spices'],
+    steps: ['Boil or roast the potatoes and dice them.', 'Brown the mince with mushrooms, onion and spices.', 'Add the potatoes; serve with a yoghurt-cucumber sauce.'] },
+  s1: { ing: ['150 g cottage cheese', '1 rice cake', '100 g apple', 'Cinnamon'],
+    steps: ['Chop the apple over the cottage cheese and add cinnamon.', 'Eat as a bowl, or keep the rice cake separate for crunch.'] },
+  s2: { ing: ['200 g 0% Greek yoghurt', '80 g blueberries', '10 g almonds'],
+    steps: ['Top the yoghurt with the berries and almonds.'], tip: 'Frozen berries work well.' },
+  s3: { ing: ['20 g whey', 'Water or unsweetened milk', '1 small mandarin or kiwi'],
+    steps: ['Shake the whey with water or milk.', 'Have the fruit on the side.'], tip: 'Useful when you have no time.' },
+  s4: { ing: ['150 g high-protein Greek yoghurt or skyr', 'Za’atar and lemon', 'Cucumber', '1 small crispbread', 'Mint and pickles'],
+    steps: ['Thicken the yoghurt with za’atar and lemon.', 'Serve with cucumber, crispbread, mint and pickles.'] },
+  d1: { ing: ['130 g lean steak', '220 g potatoes', 'Green salad', 'Sauce: 80 g Greek yoghurt, cracked pepper, mustard, a splash of lemon', 'Measured olive oil'],
+    steps: ['Boil the potatoes, smash them, then roast or air-fry with measured olive oil.', 'Cook the steak to your liking and let it rest.', 'Mix the sauce; serve with the salad.'] },
+  d2: { ing: ['150 g chicken', '50 g dry rice', 'Peppers and onion', '40 g avocado', 'Salsa', 'Paprika, cumin, lime'],
+    steps: ['Cook the rice.', 'Cook the chicken, peppers and onion in one pan with paprika, cumin and lime.', 'Serve over rice with avocado and salsa.'] },
+  d3: { ing: ['130 g 5% beef mince', '45–50 g dry rice', '80 g kidney beans', 'Peppers and sweetcorn', 'Salsa', 'Cumin, smoked paprika, garlic'],
+    steps: ['Cook the rice.', 'Brown the mince with cumin, smoked paprika and garlic; add peppers, beans and sweetcorn.', 'Serve over rice with salsa.'] },
+  d4: { ing: ['130 g salmon', '45 g dry rice', 'Broccoli or green beans', '100 g Greek yoghurt + dill (sauce)', 'Lemon, garlic'],
+    steps: ['Bake the salmon with lemon and garlic.', 'Cook the rice and steam the vegetables.', 'Serve with the yoghurt-dill sauce.'] },
+  d5: { ing: ['150 g chicken breast', 'Mushrooms', '40 g light crème fraîche', '200 g potatoes or 45 g dry rice', 'Dijon mustard, garlic, parsley'],
+    steps: ['Cook the potatoes or rice.', 'Brown the chicken with garlic and mushrooms.', 'Stir in crème fraîche and mustard; simmer gently until creamy. Finish with parsley.'] },
+};

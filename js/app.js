@@ -114,11 +114,12 @@ views.today = () => {
     <h2 style="font-size:14px;font-family:inherit;font-weight:800;margin-bottom:10px">How are you feeling?</h2>
     <div class="moods">${moods.map((m) => `<button data-action="mood" data-v="${m}" aria-pressed="${d.mood === m}">${m}</button>`).join('')}</div>
   </section>
-  <section class="hero">
+  <button class="hero" data-action="schedule" aria-label="See today's full schedule" style="width:100%;text-align:left">
     ${ring(score.done, score.total)}
-    <div><div class="display">${cheer}</div>
-    <p>${next ? `Up next · <b>${next.time} ${esc(next.title)}</b><br>${esc(next.body)}` : 'Day wrapped. Rest well.'}</p></div>
-  </section>
+    <span style="flex:1"><span class="display" style="display:block">${cheer}</span>
+    <span style="display:block;margin-top:4px;font-size:13px;line-height:1.4">${next ? `Up next · <b>${next.time} ${esc(next.title)}</b><br>${esc(next.body)}` : 'Day wrapped. Rest well.'}</span>
+    <span style="display:inline-block;margin-top:8px;font-size:12px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px">See full day ›</span></span>
+  </button>
   <section class="grid2">
     <a class="tile t-water" href="#water"><span class="label">${svg(I.drop, 18, '#1C6FB8', 2.2)}Water</span>
       <span class="big">${+(ml / 1000).toFixed(2)} <small>/ 2 L</small></span>
@@ -177,7 +178,8 @@ views.water = () => {
 };
 
 let gymSession = null;
-let openEx = null;
+let openEx; // undefined = open the next unfinished exercise, 'none' = all collapsed
+const MAX_REST = 90;
 views.gym = () => {
   const now = new Date(), d = day();
   const todays = sessionFor(now);
@@ -185,7 +187,7 @@ views.gym = () => {
   const s = D.SESSIONS[sid];
   const days = [['MON', 'd1'], ['TUE', 'd2'], ['THU', 'd3'], ['FRI', 'd4']];
   const exDone = (ex) => (d.sets[ex.id] || []).filter((x) => x?.done).length >= ex.sets;
-  if (!openEx || !s.exercises.some((e) => e.id === openEx)) openEx = (s.exercises.find((e) => !exDone(e)) || s.exercises[0]).id;
+  if (openEx !== 'none' && !s.exercises.some((e) => e.id === openEx)) openEx = (s.exercises.find((e) => !exDone(e)) || s.exercises[0]).id;
   return `
   <div>
     <div class="eyebrow" style="color:var(--coral-dark)">${todays === sid ? `Today · 12:40` : todays ? 'Not today’s session' : `${esc(D.WEEK_PLAN[now.getDay()].label)} day`}</div>
@@ -193,7 +195,9 @@ views.gym = () => {
   </div>
   <div class="week-strip">${days.map(([lbl, id]) => `<button data-action="session" data-id="${id}" aria-pressed="${id === sid}">${lbl}<b>${D.SESSIONS[id].short}</b></button>`).join('')}</div>
   <div class="note" style="background:var(--coral-soft)">${svg(I.shield, 22, '#B8401F', 2.2)}<span>${D.KNEE_NOTE}</span></div>
+  <div class="between"><h2>Exercises</h2><button class="small" data-action="toggleall" style="min-height:44px;color:var(--coral-dark);font-weight:800">${openEx === 'none' ? 'Open next ▾' : 'Collapse all ▴'}</button></div>
   ${s.exercises.map((ex) => {
+    const rest = Math.min(ex.rest, MAX_REST);
     const sets = d.sets[ex.id] || [];
     const last = lastSets(ex.id);
     const rows = Math.max(ex.sets, sets.length);
@@ -212,10 +216,10 @@ views.gym = () => {
         return `<tr><th scope="row">${i + 1}</th>
         <td><input type="number" inputmode="decimal" step="0.5" min="0" value="${esc(r.kg ?? lr?.kg ?? '')}" data-action="set" data-ex="${ex.id}" data-i="${i}" data-f="kg" aria-label="Set ${i + 1} kg"></td>
         <td><input type="number" inputmode="numeric" min="0" value="${esc(r.reps ?? '')}" placeholder="${esc(lr?.reps ?? '–')}" data-action="set" data-ex="${ex.id}" data-i="${i}" data-f="reps" aria-label="Set ${i + 1} reps"></td>
-        <td><input type="checkbox" ${r.done ? 'checked' : ''} data-action="setdone" data-ex="${ex.id}" data-i="${i}" data-rest="${ex.rest}" aria-label="Set ${i + 1} done"></td></tr>`;
+        <td><input type="checkbox" ${r.done ? 'checked' : ''} data-action="setdone" data-ex="${ex.id}" data-i="${i}" data-rest="${rest}" aria-label="Set ${i + 1} done"></td></tr>`;
       }).join('')}
       </tbody></table>
-      <div class="row"><button class="btn btn-coral" style="flex:1" data-action="timer" data-s="${ex.rest}">Rest timer ${Math.floor(ex.rest / 60)}:${String(ex.rest % 60).padStart(2, '0')}</button>
+      <div class="row"><button class="btn btn-coral" style="flex:1" data-action="timer" data-s="${rest}">Rest timer ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}</button>
       <button class="btn btn-ghost" style="color:var(--coral-dark)" data-action="addset" data-ex="${ex.id}" data-n="${rows}">+ Set</button></div>` : ''}
     </section>`;
   }).join('')}
@@ -333,16 +337,50 @@ views.stats = () => {
 };
 
 /* ---------- sheets ---------- */
+function scheduleSheet() {
+  const now = new Date(), n = N.nowMin(), items = N.timeline(now);
+  const plan = D.WEEK_PLAN[now.getDay()];
+  const ses = plan.session && D.SESSIONS[plan.session];
+  const curIdx = items.reduce((acc, it, i) => (it.min <= n ? i : acc), -1);
+  const kindColor = { meal: 'var(--green)', gym: 'var(--coral)', mind: 'var(--lilac-bar)', focus: 'var(--water)', people: 'var(--sun)', prep: 'var(--sun)', routine: '#C9C3E6' };
+  sheet(`${sheetHead(now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), ses ? `${ses.name} · ${esc(plan.extra)}` : `${esc(plan.label)} · ${esc(plan.extra)}`)}
+    <ol class="timeline">${items.map((it, i) => {
+      const state = i < curIdx ? 'past' : i === curIdx ? 'now' : 'later';
+      return `<li class="tl-${state}"><span class="tl-time">${it.time}</span><span class="tl-dot" style="background:${kindColor[it.kind] || '#C9C3E6'}"></span>
+        <span class="tl-body"><b>${esc(it.title)}${state === 'now' ? ' <em>now</em>' : ''}</b><span>${esc(it.body)}</span></span></li>`;
+    }).join('')}</ol>
+    <div class="small">Water reminders every 90 min, ${D.WATER_REMINDERS.start}–${D.WATER_REMINDERS.end}.</div>`, (el) => {
+    el.querySelector('.tl-now')?.scrollIntoView({ block: 'center' });
+  });
+}
+
+function mealDetail(m, slot, chosen) {
+  const r = D.RECIPES[m.id] || { ing: [], steps: [] };
+  return `<div class="between"><button class="icon-btn" data-back aria-label="Back to the list">${svg(I.back, 22, 'currentColor', 2.4)}</button><button class="icon-btn" data-close aria-label="Close">${svg(I.x)}</button></div>
+    <div><div class="eyebrow" style="color:var(--green-dark)">${D.MEAL_SLOTS.find((x) => x.key === slot).label}</div><h2 style="font-size:22px">${esc(m.name)}</h2></div>
+    <div class="row"><span class="pill" style="background:var(--sun)">${m.kcal} kcal</span><span class="pill" style="background:var(--green-soft);color:var(--green-dark)">${m.p} g protein</span></div>
+    <div><h3 style="font-size:16px;margin-bottom:6px">Ingredients</h3><ul class="recipe">${r.ing.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div><h3 style="font-size:16px;margin-bottom:6px">Method</h3><ol class="recipe">${r.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
+    ${r.tip ? `<div class="note" style="background:var(--green-bg)">${esc(r.tip)}</div>` : ''}
+    <div class="small">Estimates: brands, portions and oil change the totals.</div>
+    <button class="btn ${chosen ? 'btn-green' : 'btn-sun'} btn-block" data-choose="${m.id}" style="min-height:52px;font-size:17px">${chosen ? 'Chosen ✓ (tap to keep)' : 'Choose this meal'}</button>`;
+}
 function mealSheet(slot) {
   const d = day(), s = D.MEAL_SLOTS.find((x) => x.key === slot);
-  sheet(`${sheetHead(s.label, 'Pick one. Estimates, check your labels.')}
-    ${D.MEALS[slot].map((m) => `<button class="option" data-pick="${m.id}" aria-pressed="${d.meals[slot] === m.id}">${esc(m.name)}<small>${m.kcal} kcal · ${m.p} g</small></button>`).join('')}
-    ${d.meals[slot] ? '<button class="btn btn-ghost" data-pick="" style="color:var(--coral-dark)">Clear this meal</button>' : ''}`, (el, close) => {
+  const list = () => `${sheetHead(s.label, 'Tap a plate to see the recipe.')}
+    ${D.MEALS[slot].map((m) => `<button class="option" data-meal="${m.id}" aria-pressed="${d.meals[slot] === m.id}">${esc(m.name)}<small>${m.kcal} kcal · ${m.p} g ›</small></button>`).join('')}
+    ${d.meals[slot] ? '<button class="btn btn-ghost" data-clear style="color:var(--coral-dark)">Clear this meal</button>' : ''}`;
+  sheet(list(), (el, close) => {
+    const show = (html) => { el.innerHTML = html; el.scrollTop = 0; el.querySelector('button')?.focus({ preventScroll: true }); };
     el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pick]'); if (!b) return;
-      if (b.dataset.pick) d.meals[slot] = b.dataset.pick; else delete d.meals[slot];
-      save(); close();
-      if (Object.keys(d.meals).length === 4) { toast('All 4 meals logged!'); confetti(); }
+      const v = e.target.closest("[data-meal]"), c = e.target.closest('[data-choose]');
+      if (v) { const m = D.MEALS[slot].find((x) => x.id === v.dataset.meal); show(mealDetail(m, slot, d.meals[slot] === m.id)); }
+      else if (e.target.closest('[data-back]')) show(list());
+      else if (e.target.closest('[data-clear]')) { delete d.meals[slot]; save(); close(); }
+      else if (c) {
+        d.meals[slot] = c.dataset.choose; save(); close();
+        if (Object.keys(d.meals).length === 4) { toast('All 4 meals logged!'); confetti(); } else toast('Bon appétit!');
+      }
     });
   });
 }
@@ -504,9 +542,11 @@ document.addEventListener('click', (e) => {
     if (before < D.TARGETS.waterMl && waterMl(d) >= D.TARGETS.waterMl) { toast('2 L reached!'); confetti(); }
   }
   else if (a === 'undowater') { d.water.pop(); save(); }
-  else if (a === 'session') { gymSession = b.dataset.id; openEx = null; render(); }
-  else if (a === 'openex') { openEx = openEx === b.dataset.id ? '' : b.dataset.id; render(); }
-  else if (a === 'timer') startTimer(+b.dataset.s);
+  else if (a === 'session') { gymSession = b.dataset.id; openEx = undefined; render(); }
+  else if (a === 'openex') { openEx = openEx === b.dataset.id ? 'none' : b.dataset.id; render(); }
+  else if (a === 'toggleall') { openEx = openEx === 'none' ? undefined : 'none'; render(); }
+  else if (a === 'schedule') scheduleSheet();
+  else if (a === 'timer') startTimer(Math.min(+b.dataset.s, MAX_REST));
   else if (a === 'addset') { const s = fillSets(d.sets[b.dataset.ex] ||= [], +b.dataset.n - 1); s.push({ kg: s[s.length - 1]?.kg ?? '', reps: '', done: false }); save(); }
   else if (a === 'finishgym') {
     d.gymDone = !d.gymDone; d.session = b.dataset.id; save();
