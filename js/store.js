@@ -18,6 +18,14 @@ let state;
 try { state = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch { state = blank(); }
 state = { ...blank(), ...state, settings: { ...blank().settings, ...(state.settings || {}) } };
 
+// A gym set logged out of order leaves an empty slot, which JSON saves as null. Repair it.
+export const blankSet = () => ({ kg: '', reps: '', done: false });
+export function fillSets(arr, upTo = arr.length - 1) {
+  for (let i = 0; i <= upTo; i++) if (!arr[i]) arr[i] = blankSet();
+  return arr;
+}
+Object.values(state.days || {}).forEach((d) => Object.values(d.sets || {}).forEach((arr) => fillSets(arr)));
+
 const listeners = new Set();
 export const onChange = (fn) => listeners.add(fn);
 
@@ -65,7 +73,7 @@ export function lastSets(exId, beforeKey = dateKey()) {
   const keys = Object.keys(state.days).filter((k) => k < beforeKey).sort().reverse();
   for (const k of keys) {
     const s = state.days[k].sets?.[exId];
-    if (s && s.some((x) => x.done)) return s.filter((x) => x.done);
+    if (s && s.some((x) => x?.done)) return s.filter((x) => x?.done);
   }
   return null;
 }

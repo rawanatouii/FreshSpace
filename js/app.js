@@ -1,5 +1,5 @@
 import * as D from './data.js';
-import { get, save, onChange, day, peekDay, dateKey, isoWeek, mondayOf, lastSets, exportJSON, importJSON } from './store.js';
+import { get, save, onChange, fillSets, day, peekDay, dateKey, isoWeek, mondayOf, lastSets, exportJSON, importJSON } from './store.js';
 import * as N from './notify.js';
 
 const $app = document.getElementById('app');
@@ -184,7 +184,7 @@ views.gym = () => {
   const sid = gymSession || d.session || todays || 'd1';
   const s = D.SESSIONS[sid];
   const days = [['MON', 'd1'], ['TUE', 'd2'], ['THU', 'd3'], ['FRI', 'd4']];
-  const exDone = (ex) => (d.sets[ex.id] || []).filter((x) => x.done).length >= ex.sets;
+  const exDone = (ex) => (d.sets[ex.id] || []).filter((x) => x?.done).length >= ex.sets;
   if (!openEx || !s.exercises.some((e) => e.id === openEx)) openEx = (s.exercises.find((e) => !exDone(e)) || s.exercises[0]).id;
   return `
   <div>
@@ -202,7 +202,7 @@ views.gym = () => {
     return `<section class="card stack" style="padding:10px 14px">
       <button class="ex-head" data-action="openex" data-id="${ex.id}" aria-expanded="${isOpen}">
         <span><span class="display">${esc(ex.name)}</span><br><span class="small">${ex.sets} × ${ex.reps}${isOpen ? '' : ` · ${lastTxt}`}</span></span>
-        ${exDone(ex) ? `<span class="ex-done">${svg(I.check, 22, '#13664A', 3)}</span>` : `<span class="small">${sets.filter((x) => x.done).length}/${ex.sets}</span>`}
+        ${exDone(ex) ? `<span class="ex-done">${svg(I.check, 22, '#13664A', 3)}</span>` : `<span class="small">${sets.filter((x) => x?.done).length}/${ex.sets}</span>`}
       </button>
       ${isOpen ? `
       <div class="between"><span class="small">${esc(ex.cue)}</span><span class="pill" style="background:var(--green-soft);color:var(--green-dark);font-weight:800;white-space:nowrap">${lastTxt}</span></div>
@@ -294,13 +294,13 @@ views.stats = () => {
   const pages = sum(withData, (w) => w.d.pages);
   // chart: best kg per week, last 6 weeks
   const allEx = [...new Map(Object.values(D.SESSIONS).flatMap((s) => s.exercises).map((e) => [e.id, e])).values()];
-  const hasHist = (id) => Object.values(get().days).some((dd) => dd.sets?.[id]?.some((x) => x.done));
+  const hasHist = (id) => Object.values(get().days).some((dd) => dd.sets?.[id]?.some((x) => x?.done));
   const exOptions = allEx.filter((e) => hasHist(e.id));
   const exId = chartEx && exOptions.some((e) => e.id === chartEx) ? chartEx : exOptions.find((e) => e.id === 'hip-thrust')?.id || exOptions[0]?.id;
   const weeks = Array.from({ length: 6 }, (_, i) => { const m = new Date(mon); m.setDate(mon.getDate() - 7 * (5 - i)); return m; });
   const best = weeks.map((m) => {
     let b = 0;
-    for (let i = 0; i < 7; i++) { const x = new Date(m); x.setDate(m.getDate() + i); const dd = peekDay(dateKey(x)); dd?.sets?.[exId]?.forEach((s) => { if (s.done) b = Math.max(b, +s.kg || 0); }); }
+    for (let i = 0; i < 7; i++) { const x = new Date(m); x.setDate(m.getDate() + i); const dd = peekDay(dateKey(x)); dd?.sets?.[exId]?.forEach((s) => { if (s?.done) b = Math.max(b, +s.kg || 0); }); }
     return b;
   });
   const maxB = Math.max(...best, 1);
@@ -507,7 +507,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'session') { gymSession = b.dataset.id; openEx = null; render(); }
   else if (a === 'openex') { openEx = openEx === b.dataset.id ? '' : b.dataset.id; render(); }
   else if (a === 'timer') startTimer(+b.dataset.s);
-  else if (a === 'addset') { const s = (d.sets[b.dataset.ex] ||= []); s[+b.dataset.n] = { kg: s[s.length - 1]?.kg ?? '', reps: '', done: false }; save(); }
+  else if (a === 'addset') { const s = fillSets(d.sets[b.dataset.ex] ||= [], +b.dataset.n - 1); s.push({ kg: s[s.length - 1]?.kg ?? '', reps: '', done: false }); save(); }
   else if (a === 'finishgym') {
     d.gymDone = !d.gymDone; d.session = b.dataset.id; save();
     if (d.gymDone) { toast('Session done. Strong!'); confetti(); }
@@ -527,7 +527,7 @@ document.addEventListener('change', (e) => {
   if (a === 'task') { const task = d.tasks.find((x) => x.id === t.dataset.id); task.done = t.checked; save(); if (d.tasks.every((x) => x.done)) { toast('All tasks done!'); confetti(); } }
   else if (a === 'set' || a === 'setdone') {
     const s = (d.sets[t.dataset.ex] ||= []), i = +t.dataset.i;
-    s[i] ||= { kg: '', reps: '', done: false };
+    fillSets(s, i);
     if (a === 'set') { s[i][t.dataset.f] = t.value; d.session ||= gymSession || sessionFor() || 'd1'; save(true); return; }
     {
       // take visible values (including prefilled kg / reps placeholder) when ticking a set
@@ -560,7 +560,12 @@ function render() {
   const r = current();
   const keepScroll = r === lastRoute;
   const y = window.scrollY;
-  $app.innerHTML = `<main class="view" ${keepScroll ? 'style="animation:none"' : ''}>${views[r]()}</main>`;
+  let html;
+  try { html = views[r](); } catch (err) {
+    console.error(err);
+    html = `<section class="card stack"><h2>Oops, this screen hit a snag</h2><div class="small">Your data is safe. Send this line to fix it:</div><code style="font-size:12px;word-break:break-word">${esc(err?.stack?.split('\n').slice(0, 2).join(' ') || err)}</code><a class="btn btn-sun" href="#today" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Back to Today</a></section>`;
+  }
+  $app.innerHTML = `<main class="view" ${keepScroll ? 'style="animation:none"' : ''}>${html}</main>`;
   document.body.dataset.view = r;
   document.querySelectorAll('.nav a').forEach((a) => { if (a.getAttribute('href') === `#${r}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
