@@ -220,3 +220,4 @@ select.pick { min-height: 36px; border-radius: 10px; border: 2px solid #F3D3C6; 
 .tl-now em { font-style: normal; font-size: 11px; background: var(--lilac); color: #fff; border-radius: 999px; padding: 2px 8px; margin-left: 4px; }
 .recipe { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px; }
 .sheet > .between:first-child { position: sticky; top: -20px; z-index: 2; background: #fff; margin: -20px -18px 0; padding: 20px 18px 8px; }
+.new-badge { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: var(--sun); color: var(--ink); font-size: 10px; font-weight: 800; }

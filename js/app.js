@@ -358,7 +358,8 @@ function mealDetail(m, slot, chosen) {
   const r = D.RECIPES[m.id] || { ing: [], steps: [] };
   return `<div class="between"><button class="icon-btn" data-back aria-label="Back to the list">${svg(I.back, 22, 'currentColor', 2.4)}</button><button class="icon-btn" data-close aria-label="Close">${svg(I.x)}</button></div>
     <div><div class="eyebrow" style="color:var(--green-dark)">${D.MEAL_SLOTS.find((x) => x.key === slot).label}</div><h2 style="font-size:22px">${esc(m.name)}</h2></div>
-    <div class="row"><span class="pill" style="background:var(--sun)">${m.kcal} kcal</span><span class="pill" style="background:var(--green-soft);color:var(--green-dark)">${m.p} g protein</span></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill" style="background:var(--sun)">${m.kcal} kcal</span><span class="pill" style="background:var(--green-soft);color:var(--green-dark)">${m.p} g protein</span>${r.macros ? `<span class="pill">${r.macros}</span>` : ''}${(m.tags || []).map((t) => `<span class="pill" style="background:var(--water-soft);color:var(--water-dark)">${t}</span>`).join('')}</div>
+    ${r.why ? `<div class="note" style="background:var(--lilac-soft)"><span><b>Why you'll love it:</b> ${esc(r.why)}</span></div>` : ''}
     <div><h3 style="font-size:16px;margin-bottom:6px">Ingredients</h3><ul class="recipe">${r.ing.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
     <div><h3 style="font-size:16px;margin-bottom:6px">Method</h3><ol class="recipe">${r.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
     ${r.tip ? `<div class="note" style="background:var(--green-bg)">${esc(r.tip)}</div>` : ''}
@@ -368,7 +369,7 @@ function mealDetail(m, slot, chosen) {
 function mealSheet(slot) {
   const d = day(), s = D.MEAL_SLOTS.find((x) => x.key === slot);
   const list = () => `${sheetHead(s.label, 'Tap a plate to see the recipe.')}
-    ${D.MEALS[slot].map((m) => `<button class="option" data-meal="${m.id}" aria-pressed="${d.meals[slot] === m.id}">${esc(m.name)}<small>${m.kcal} kcal · ${m.p} g ›</small></button>`).join('')}
+    ${D.MEALS[slot].map((m) => `<button class="option" data-meal="${m.id}" aria-pressed="${d.meals[slot] === m.id}"><span>${esc(m.name)}${m.isNew ? ' <span class="new-badge">New</span>' : ''}</span><small>${m.kcal} kcal · ${m.p} g ›</small></button>`).join('')}
     ${d.meals[slot] ? '<button class="btn btn-ghost" data-clear style="color:var(--coral-dark)">Clear this meal</button>' : ''}`;
   sheet(list(), (el, close) => {
     const show = (html) => { el.innerHTML = html; el.scrollTop = 0; el.querySelector('button')?.focus({ preventScroll: true }); };
